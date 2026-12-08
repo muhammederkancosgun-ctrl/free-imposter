@@ -12,7 +12,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: for f in *.zip; do unzip -o "$f"; done
+      - run: |
+          for f in *.zip; do unzip -o "$f"; done
+          sed -i 's/androidx.appcompat.app.AppCompatActivity/android.app.Activity/g; s/extends AppCompatActivity/extends Activity/g' android/app/src/main/java/com/yalanciyibul/imposter/MainActivity.java
+          printf '<resources><style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar"><item name="android:windowBackground">@color/colorPrimaryDark</item></style></resources>\n' > android/app/src/main/res/values/styles.xml
+          sed -i '/appcompat/d' android/app/build.gradle
       - working-directory: android
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
