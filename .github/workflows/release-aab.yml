@@ -12,12 +12,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Unzip Project & Enable Signing
+      - name: Unzip Project & Fix Style & Enable Signing
         run: |
           if [ ! -f android/app/build.gradle ]; then
             unzip -o imposter-android-playstore.zip -d .
           fi
           python3 - << 'EOF'
+          sp = 'android/app/src/main/res/values/styles.xml'
+          with open(sp, 'r', encoding='utf-8') as f:
+              st = f.read()
+          st = st.replace('<item name="colorPrimary">', '<item name="android:colorPrimary">')
+          st = st.replace('<item name="colorPrimaryDark">', '<item name="android:colorPrimaryDark">')
+          st = st.replace('<item name="colorAccent">', '<item name="android:colorAccent">')
+          with open(sp, 'w', encoding='utf-8') as f:
+              f.write(st)
+
           p = 'android/app/build.gradle'
           with open(p, 'r', encoding='utf-8') as f:
               s = f.read()
